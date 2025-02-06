@@ -104,8 +104,13 @@ def _from_serialized_response(request, serialized_response, history=None):
     return response
 
 
+import base64
 def _make_vcr_request(httpx_request, **kwargs):
-    body = httpx_request.read().decode("utf-8")
+    body = httpx_request.read()
+    try:
+        body = body.decode("utf-8")
+    except UnicodeDecodeError:
+        body = base64.b64encode(body).decode("ascii")
     uri = str(httpx_request.url)
     headers = dict(httpx_request.headers)
     return VcrRequest(httpx_request.method, uri, body, headers)
